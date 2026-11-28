@@ -91,6 +91,24 @@ h1{font-size:26px} h2{font-size:20px}
 .adm th{font-size:12px;color:var(--muted);font-weight:500;background:var(--bg)}
 .adm input,.adm select{font:inherit;font-size:13px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);width:96px;font-variant-numeric:tabular-nums}
 .adm input.n{width:64px}
+.admbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.admbar input,.admbar select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0}
+.admbar input{flex:1 1 220px}
+.addbtn{font:inherit;font-weight:700;background:var(--ai);color:var(--paper);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+.sm{font:inherit;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer;color:var(--ink)}
+.sm.del{color:var(--shu)}
+.cnt{font-size:12.5px;color:var(--muted);margin-left:auto}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:14px}
+.frm label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted)}
+.frm .full{grid-column:1/-1}
+.frm input,.frm select,.frm textarea{font:inherit;font-size:14px;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
+.frm textarea{min-height:64px;resize:vertical}
+.frm label{min-width:0}.frm input,.frm select,.frm textarea{width:100%;box-sizing:border-box}.sl input{width:90px!important}
+.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px}
+.sl label{flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
+.sl input{padding:0;width:90px}
+.err{color:var(--shu);font-size:13px;min-height:18px}
+@media(max-width:640px){.frm{grid-template-columns:1fr}.sl{grid-template-columns:1fr 1fr}}
 .switch{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
 .seg button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 14px;cursor:pointer}
 .seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;border-left:0}
@@ -139,17 +157,24 @@ h1{font-size:26px} h2{font-size:20px}
 
   <section id="v-adm" hidden>
     <h1>상품·재고 관리</h1>
-    <p class="lead">재고를 0으로 바꾸면 고객 화면에 바로 '품절'로 표시됩니다. 상품은 지우지 않고 판매 상태로만 노출을 관리합니다.</p>
+    <p class="lead">재고를 0으로 바꾸면 고객 화면에 바로 '품절'로 표시됩니다. 새 상품은 '＋ 새 사케 등록'으로 추가하고, 위 검색창으로 원하는 상품을 바로 찾을 수 있습니다.</p>
     <div class="switch">
       <span style="font-weight:700;margin-right:6px">가격 표시 모드</span>
       <span class="seg"><button id="m-store">매장가</button><button id="m-retail">소매가</button></span>
       <span class="hint" style="margin-left:8px">직원이 고르면 손님 화면 전체 가격이 바뀝니다. 두 가격이 동시에 보이지 않습니다.</span>
     </div>
+    <div class="admbar">
+      <input id="aq" type="search" placeholder="관리자 검색: 상품명·일본어명·양조장·수입사·태그" aria-label="관리자 상품 검색">
+      <select id="ast" aria-label="판매 상태로 보기"><option value="">상태 전체</option><option value="on">판매중</option><option value="out">품절(재고 0 포함)</option><option value="soon">재입고 예정</option><option value="end">시즌 종료</option><option value="hide">비노출</option></select>
+      <button class="addbtn" id="addNew">＋ 새 사케 등록</button>
+      <button class="sm" id="xls" style="padding:10px 14px;font-size:14px">엑셀 일괄 업로드</button>
+    </div>
+    <div class="admbar" style="margin-bottom:8px"><span class="cnt" id="acnt"></span></div>
     <div class="adm"><table>
-      <thead><tr><th>상품</th><th>종류</th><th>매장가</th><th>소매가</th><th>재고</th><th>판매 상태</th><th>추천 태그</th></tr></thead>
+      <thead><tr><th>상품</th><th>종류</th><th>매장가</th><th>소매가</th><th>재고</th><th>판매 상태</th><th>추천 태그</th><th>관리</th></tr></thead>
       <tbody id="admBody"></tbody>
     </table></div>
-    <p class="hint" style="margin-top:12px">데모에서는 이 화면에서 바꾼 값이 새로고침 전까지만 유지됩니다. 실제 버전은 발주자 명의 데이터베이스(Supabase)에 저장되고, 사진·일본어명·양조장 등 전 항목을 등록·수정할 수 있습니다.</p>
+    <p class="hint" style="margin-top:12px">데모에서는 등록·수정·삭제한 내용이 새로고침 전까지만 유지됩니다. 실제 버전은 발주자 명의 데이터베이스(Supabase)에 저장되고, 사진·일본어명·양조장 등 전 항목을 등록·수정할 수 있습니다.</p>
   </section>
 </main>
 
@@ -183,8 +208,8 @@ function modeLine(){$('#modeLine').innerHTML=`표시 가격: <b>${mode==='store'
 function bottle(s){const c={'준마이 다이긴조':'#7E9BB8','다이긴조':'#C9B37A','준마이 긴조':'#7FA58C','준마이':'#9C7B5C','혼조조':'#6E7F95','니고리':'#E7E1D2','스파클링':'#B8C9D6'}[s.tp]||'#888';
  return `<svg viewBox="0 0 60 110" width="44" height="104" aria-hidden="true"><rect x="24" y="4" width="12" height="20" rx="3" fill="${c}" opacity=".75"/><path d="M24 24 Q14 34 14 46 V104 H46 V46 Q46 34 36 24 Z" fill="${c}"/><rect x="18" y="58" width="24" height="30" rx="2" fill="#FBFAF6" opacity=".9"/><text x="30" y="77" text-anchor="middle" font-size="9" fill="#333" font-family="serif">${s.jp[0]}</text></svg>`}
 function badge(s){const k=status(s);return `<span class="badge ${ST[k][1]}">${ST[k][0]}</span>`}
-function fillFilters(){const tp=[...new Set(S.map(s=>s.tp))],rg=[...new Set(S.map(s=>s.rg))];
- tp.forEach(t=>$('#f-type').insertAdjacentHTML('beforeend',`<option>${t}</option>`));rg.forEach(t=>$('#f-region').insertAdjacentHTML('beforeend',`<option>${t}</option>`))}
+function fillFilters(){const kt=$('#f-type').value,kr=$('#f-region').value;$('#f-type').length=1;$('#f-region').length=1;const tp=[...new Set(S.map(s=>s.tp))],rg=[...new Set(S.map(s=>s.rg))];
+ tp.forEach(t=>$('#f-type').insertAdjacentHTML('beforeend',`<option>${t}</option>`));rg.forEach(t=>$('#f-region').insertAdjacentHTML('beforeend',`<option>${t}</option>`));$('#f-type').value=kt;$('#f-region').value=kr}
 function renderList(){const q=$('#q').value.trim(),t=$('#f-type').value,r=$('#f-region').value,p=$('#f-price').value;
  let L=S.filter(shown).filter(s=>(!q||(s.nm+s.jp+s.br).includes(q))&&(!t||s.tp===t)&&(!r||s.rg===r));
  if(p){const[a,b]=p.split('-').map(Number);L=L.filter(s=>priceOf(s)>=a&&priceOf(s)<=b)}
@@ -232,18 +257,74 @@ function recommend(){const Q=[...MENUS[cur].q,BUDGET];let target=null,tags=[],mi
  $('#recOut').innerHTML=`<h2 style="margin:22px 0 12px">추천 사케 3종</h2><div class="grid">${scored.map(({s,why})=>`<button class="card" data-id="${s.id}"><div class="bottle">${bottle(s)}</div><div><div class="nm">${s.nm}</div><div class="jp">${s.jp}</div></div><div class="why">${why.slice(0,3).join(' · ')||'지금 재고가 있는 상품'}</div><div class="row"><span class="price">${won(priceOf(s))}</span>${badge(s)}</div></button>`).join('')}</div><p class="hint" style="margin-top:10px">재고가 없거나 비노출인 상품은 추천에서 자동으로 빠집니다.</p>`;
  $('#recOut').querySelectorAll('.card').forEach(c=>c.onclick=()=>openDetail(c.dataset.id));$('#recOut').scrollIntoView({behavior:'smooth',block:'start'})}
 /* 관리자 */
-function renderAdm(){$('#admBody').innerHTML=S.map(s=>`<tr><td><div style="font-weight:700">${s.nm}</div><div class="jp">${s.jp}</div></td><td>${s.tp}</td>
- <td><input id="st-${s.id}" data-id="${s.id}" data-k="store" type="number" step="1000" value="${s.store}" aria-label="${s.nm} 매장가"></td>
- <td><input id="rt-${s.id}" data-id="${s.id}" data-k="retail" type="number" step="1000" value="${s.retail}" aria-label="${s.nm} 소매가"></td>
- <td><input class="n" id="sk-${s.id}" data-id="${s.id}" data-k="stock" type="number" min="0" value="${s.stock}" aria-label="${s.nm} 재고"></td>
- <td><select id="ss-${s.id}" data-id="${s.id}" data-k="st" aria-label="${s.nm} 판매 상태">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${s.st===k?'selected':''}>${v[0]}</option>`).join('')}</select> ${s.st==='on'&&s.stock<=0?'<span class="badge b-out">자동 품절</span>':''}</td>
- <td class="meta">${s.tags.join(', ')}</td></tr>`).join('');
- $('#admBody').querySelectorAll('input,select').forEach(el=>el.onchange=()=>{const s=S.find(x=>x.id===el.dataset.id),k=el.dataset.k;s[k]=k==='st'?el.value:Math.max(0,+el.value||0);renderAdm();renderList();toast(`${s.nm} 저장됨`)})}
+function admList(){const q=$('#aq').value.trim().toLowerCase(),f=$('#ast').value;
+ return S.filter(s=>(!q||[s.nm,s.jp,s.br,s.im,s.rg,s.tp,s.tags.join(' ')].join(' ').toLowerCase().includes(q))&&(!f||status(s)===f))}
+function renderAdm(){const L=admList();$('#acnt').textContent=`전체 ${S.length}개 중 ${L.length}개 표시`;
+ $('#admBody').innerHTML=L.length?L.map(s=>`<tr><td><div style="font-weight:700">${esc(s.nm)}</div><div class="jp">${esc(s.jp)}</div></td><td>${esc(s.tp)}</td>
+ <td><input id="st-${s.id}" data-id="${s.id}" data-k="store" type="number" step="1000" value="${s.store}" aria-label="${esc(s.nm)} 매장가"></td>
+ <td><input id="rt-${s.id}" data-id="${s.id}" data-k="retail" type="number" step="1000" value="${s.retail}" aria-label="${esc(s.nm)} 소매가"></td>
+ <td><input class="n" id="sk-${s.id}" data-id="${s.id}" data-k="stock" type="number" min="0" value="${s.stock}" aria-label="${esc(s.nm)} 재고"></td>
+ <td><select id="ss-${s.id}" data-id="${s.id}" data-k="st" aria-label="${esc(s.nm)} 판매 상태">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${s.st===k?'selected':''}>${v[0]}</option>`).join('')}</select> ${s.st==='on'&&s.stock<=0?'<span class="badge b-out">자동 품절</span>':''}</td>
+ <td class="meta">${esc(s.tags.join(', '))}</td>
+ <td><button class="sm" data-ed="${s.id}">수정</button> <button class="sm del" data-del="${s.id}">삭제</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty" style="padding:20px 10px">검색 결과가 없습니다.</td></tr>';
+ $('#admBody').querySelectorAll('input,select').forEach(el=>el.onchange=()=>{const s=S.find(x=>x.id===el.dataset.id),k=el.dataset.k;s[k]=k==='st'?el.value:Math.max(0,+el.value||0);renderAdm();renderList();toast(`${s.nm} 저장됨`)});
+ $('#admBody').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>openForm(b.dataset.ed));
+ $('#admBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='삭제'}},3000);return}
+  const i=S.findIndex(x=>x.id===b.dataset.del),nm=S[i].nm;S.splice(i,1);refreshAll();toast(`${nm} 삭제됨`)})}
+function esc(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refreshAll(){fillFilters();renderList();renderAdm()}
+const TYPES=['준마이 다이긴조','다이긴조','준마이 긴조','긴조','준마이','혼조조','니고리','스파클링','기타'];
+function openForm(id){const e=id?S.find(x=>x.id===id):null;const v=(k,d='')=>e?esc(e[k]):d;const f=e?e.f:[3,3,3,3,3,3];
+ const types=[...new Set([...TYPES,...S.map(s=>s.tp)])];
+ $('#panel').innerHTML=`<button class="close" id="cl">닫기</button><h2>${e?'사케 정보 수정':'새 사케 등록'}</h2>
+ <p class="hint">* 표시는 필수 항목입니다. 저장하면 고객 화면과 추천에 바로 반영됩니다.</p>
+ <form id="frm" class="frm" novalidate>
+  <label>상품명 *<input name="nm" value="${v('nm')}" required></label>
+  <label>일본어명<input name="jp" value="${v('jp')}"></label>
+  <label>양조장<input name="br" value="${v('br')}"></label>
+  <label>생산지역<input name="rg" value="${v('rg')}" placeholder="예: 니가타"></label>
+  <label>종류 *<select name="tp">${types.map(t=>`<option ${e&&e.tp===t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+  <label>수입사<input name="im" value="${v('im')}"></label>
+  <label>사용쌀<input name="rice" value="${v('rice')}"></label>
+  <label>정미율 / 도수<span style="display:flex;gap:8px"><input name="pol" value="${v('pol')}" placeholder="50%" style="flex:1;min-width:0"><input name="abv" value="${v('abv')}" placeholder="16%" style="flex:1;min-width:0"></span></label>
+  <label>매장가(원) *<input name="store" type="number" step="1000" min="0" value="${e?e.store:''}"></label>
+  <label>소매가(원) *<input name="retail" type="number" step="1000" min="0" value="${e?e.retail:''}"></label>
+  <label>재고(병)<input name="stock" type="number" min="0" value="${e?e.stock:0}"></label>
+  <label>판매 상태<select name="st">${Object.entries(ST).map(([k,x])=>`<option value="${k}" ${(e?e.st:'on')===k?'selected':''}>${x[0]}</option>`).join('')}</select></label>
+  <div class="full"><div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">맛 점수 (1~5, 추천 기능에 사용)</div>
+   <div class="sl">${AX.map((a,i)=>`<label>${a} <b id="fv${i}">${f[i]}</b><input type="range" min="1" max="5" name="f${i}" value="${f[i]}" aria-label="${a} 점수"></label>`).join('')}</div></div>
+  <label class="full">추천 태그 (쉼표로 구분)<input name="tags" value="${e?esc(e.tags.join(', ')):''}" placeholder="회, 선물, 입문"></label>
+  <label class="full">테이스팅 노트<textarea name="note">${v('note')}</textarea></label>
+  <div class="full err" id="ferr" role="alert"></div>
+  <div class="full"><button class="go" type="submit">${e?'수정 저장':'등록하기'}</button></div>
+ </form>`;
+ $('#sheet').hidden=false;$('#cl').onclick=closeDetail;
+ $('#frm').querySelectorAll('input[type=range]').forEach((r,i)=>r.oninput=()=>$('#fv'+i).textContent=r.value);
+ $('#frm').querySelector('[name=nm]').focus();
+ $('#frm').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
+  if(!d.nm.trim()){$('#ferr').textContent='상품명을 입력해 주세요.';return}
+  if(d.store===''||d.retail===''){$('#ferr').textContent='매장가와 소매가를 입력해 주세요.';return}
+  const o={nm:d.nm.trim(),jp:d.jp.trim()||d.nm.trim(),br:d.br.trim()||'-',rg:d.rg.trim()||'기타',tp:d.tp,im:d.im.trim()||'-',rice:d.rice.trim()||'-',pol:d.pol.trim()||'-',abv:d.abv.trim()||'-',
+   store:Math.max(0,+d.store||0),retail:Math.max(0,+d.retail||0),stock:Math.max(0,+d.stock||0),st:d.st,f:AX.map((_,i)=>+d['f'+i]),
+   tags:d.tags.split(',').map(t=>t.trim()).filter(Boolean),note:d.note.trim()||'테이스팅 노트를 준비 중입니다.'};
+  if(e){Object.assign(e,o)}else{let n=S.length+1,nid;do{nid='s'+String(n++).padStart(2,'0')}while(S.some(x=>x.id===nid));S.push({id:nid,...o})}
+  closeDetail();$('#aq').value='';$('#ast').value='';refreshAll();toast(e?`${o.nm} 수정됨`:`${o.nm} 등록됨 — 고객 화면에 바로 노출됩니다`)}}
 function setMode(m){mode=m;$('#m-store').setAttribute('aria-pressed',m==='store');$('#m-retail').setAttribute('aria-pressed',m==='retail');modeLine();renderList();toast(m==='store'?'매장가 표시로 바꿨습니다':'소매가 표시로 바꿨습니다')}
 $('#m-store').onclick=()=>setMode('store');$('#m-retail').onclick=()=>setMode('retail');
 function show(v){['list','rec','adm'].forEach(k=>{$('#v-'+k).hidden=k!==v;$('#t-'+k).setAttribute('aria-current',k===v)})}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 ['#q','#f-type','#f-region','#f-price'].forEach(s=>$(s).addEventListener('input',renderList));
+['#aq','#ast'].forEach(s=>$(s).addEventListener('input',renderAdm));$('#addNew').onclick=()=>openForm(null);
+$('#xls').onclick=()=>{$('#panel').innerHTML=`<button class="close" id="cl">닫기</button><h2>엑셀 일괄 업로드</h2>
+ <p class="hint">데모에서는 버튼만 제공됩니다. 실제 버전에서는 아래 순서로 여러 상품을 한 번에 등록·수정합니다.</p>
+ <ol style="font-size:14px;line-height:1.9;padding-left:20px;margin:14px 0">
+  <li><b>양식 내려받기</b> — 상품명, 종류, 매장가, 소매가, 재고 등 정해진 열이 들어 있는 엑셀 파일</li>
+  <li><b>작성 후 업로드</b> — 수입사 리스트를 양식에 붙여 넣고 파일을 올림</li>
+  <li><b>미리보기 확인</b> — 새로 추가될 상품, 바뀔 상품, 오류 행(가격 누락 등)을 색으로 구분해 표시</li>
+  <li><b>반영</b> — 확인을 누르면 고객 화면에 바로 반영</li>
+ </ol>
+ <p class="hint">같은 상품명이 이미 있으면 새로 만들지 않고 가격·재고만 갱신합니다.</p>`;
+ $('#sheet').hidden=false;$('#cl').onclick=closeDetail;$('#cl').focus()};
 fillFilters();modeLine();$('#m-store').setAttribute('aria-pressed','true');$('#m-retail').setAttribute('aria-pressed','false');
 renderList();renderMenus();renderAdm();show('list');
 const h=(location.hash||'').slice(1);if(h&&S.some(s=>s.id===h))openDetail(h);
